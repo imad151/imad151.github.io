@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imad Omar, robotics engineer</title>
+<meta name="claude:search" content="Personal portfolio and detailed resume of Imad Omar, a robotics and computer science undergraduate at DGIST in Korea. Shows robot simulation videos, modular robot hardware, surgical perception, computer architecture and language projects, plus work experience, education and contact.">
+<meta name="description" content="Imad Omar is a robotics and computer science undergraduate at DGIST, Korea. Robot simulation, manipulation, perception, embedded hardware and systems projects with videos.">
+<meta property="og:title" content="Imad Omar, robotics engineer">
+<meta property="og:description" content="Robot simulation, manipulation, perception, embedded hardware and systems projects, with videos.">
+<meta property="og:type" content="website">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Palette comes from the work: simulator floor grey, and the blue, green and brass of the RECONFIG CAD parts. */
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--floor:#e9e9e9;--paper:#fff;--ink:#1a2430;--soft:#4c5966;--blue:#2b5c9e;--pale:#d5e2f3;--green:#2f6b52;--brass:#e0ab4c;--line:#c9ced3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--floor);color:var(--ink);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:118%;font-weight:700;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.015em}
+h2{font-size:clamp(28px,4vw,46px)}h3{font-size:21px;line-height:1.2}
+p{margin:0 0 1em;max-width:66ch}a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,44px)}
+section{padding-block:clamp(56px,8vw,104px)}
+video,img{display:block;width:100%;height:auto}
+figure{margin:0}figcaption{font-size:14.5px;line-height:1.45;color:var(--soft);padding-top:10px;max-width:62ch}
+.links{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:600}.links a{padding-block:8px}
+.white{background:var(--paper)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--floor);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;gap:4px 24px;min-height:56px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;padding:10px 0;font-size:16px}nav a:hover{text-decoration:underline}
+nav a:first-child{font-weight:700;font-stretch:115%;margin-right:auto}
+.hero{padding-block:clamp(36px,5vw,64px) 0}
+.hero h1{font-size:clamp(36px,5vw,62px);max-width:15ch}
+.hero .lead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 56px;align-items:end}
+.hero p{font-size:18px;margin:0}
+.stage{position:relative;margin-top:-70px}.lead{position:relative;z-index:1}
+.stage video{aspect-ratio:16/9;max-height:74vh;object-fit:cover;object-position:50% 45%}
+.stage button{position:absolute;right:16px;bottom:16px;min-height:44px;padding:0 18px;border:0;background:var(--ink);color:#fff;font:600 15px Archivo,sans-serif;cursor:pointer}
+@media(max-width:760px){.stage{margin-top:8px}.hero .lead{grid-template-columns:minmax(0,1fr)}nav .w{gap:0 16px}nav a{font-size:15px}.x{display:none}}@media(max-width:460px){nav a[href="#experience"]{display:none}}
+</style>
+<nav aria-label="Main"><div class="w"><a href="#top">Imad Omar</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#more" class="x">More work</a><a href="resume.pdf">Resume</a><a href="#contact">Contact</a></div></nav>
+
+<header class="hero" id="top">
+<div class="w lead">
+<h1>I build robots, and the systems under them</h1>
+<div><p>I’m Imad Omar, a robotics and computer science undergraduate at DGIST in Daegu, Korea. I’ve worked in five research groups on manipulation, surgical perception, modular robots and control, from the simulator down to the circuit board.</p>
+<div class="links"><a href="https://github.com/imad151">GitHub</a><a href="https://www.linkedin.com/in/imad-/">LinkedIn</a><a href="mailto:imad@dgist.ac.kr">imad@dgist.ac.kr</a></div></div>
+</div>
+<div class="stage"><video id="hero" src="media/cell.mp4" poster="media/cell.jpg" autoplay muted loop playsinline aria-label="Simulated UR7e arm loading a well plate into an oven, then into a rocking tower"></video><button id="pp" type="button">Pause</button></div>
+</header>
+
+<style>
+.cell{background:var(--ink);color:#fff}
+.cell p,.cell figcaption{color:#cbd3db}.cell a{color:#a9cbf5}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;align-items:start}
+.facts{list-style:none;margin:0;padding:0}.facts li{padding:13px 0;border-top:1px solid #45525f}.facts b{font-weight:700;color:var(--brass)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:44px}
+.mt{margin-top:18px}
+@media(max-width:760px){.split,.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="work">
+<section class="cell"><div class="w">
+<div class="split"><div><h2>A robot cell that runs a wet-lab protocol</h2>
+<p class="mt">In the video above, a UR7e opens an oven, loads a 16-well plate, waits, takes it out, puts it in a drawer of a rocking tower, presses the start button and brings the plate back. In this run it plans from what its cameras measured, not from positions typed into a file.</p>
+<p>I’m building it in Isaac Sim for an automated cell electroporation project in Prof. Jinyoung Kim’s group at DGIST. The same task code runs on different arms, and the scene can be edited in the simulator’s GUI.</p>
+<div class="links"><a href="https://github.com/imad151/Auto_lab">Code and documentation</a></div></div>
+<ul class="facts">
+<li><b>Three arms, one oven task.</b> UR7e, ABB GoFa 5 and a Brooks c8A that I modeled from its datasheet. The plate returned to its stand within 0.1 mm on each.</li>
+<li><b>Camera-only planning.</b> AprilTags and wrist depth placed the oven and tower within 0.3 mm of ground truth. The full round trip ended 1.56 mm from the start point.</li>
+<li><b>Custom hardware model.</b> The rocking tower was modeled in Autodesk Inventor, with its crank linkage, drawers and mass properties carried into the simulator.</li>
+<li><b>Level, minimum-jerk motion.</b> Every move keeps the plate upright so that liquid stays in the wells.</li>
+</ul></div>
+<div class="pair">
+<figure><video src="media/liquid-smooth.mp4" poster="media/liquid-smooth.jpg" controls muted loop playsinline preload="none"></video><figcaption>A 5-second carry with the wells 55% full spilled 0.05% of the simulated liquid.</figcaption></figure>
+<figure><video src="media/liquid-fast.mp4" poster="media/liquid-fast.jpg" controls muted loop playsinline preload="none"></video><figcaption>The same path in 1.2 seconds spilled 41%. This is why the motion profile matters.</figcaption></figure>
+<figure><video src="media/oven-c8a.mp4" poster="media/oven-c8a.jpg" controls muted loop playsinline preload="none"></video><figcaption>Oven task on the Brooks c8A, at 8× speed.</figcaption></figure>
+<figure><video src="media/rocker.mp4" poster="media/rocker.jpg" controls muted loop playsinline preload="none"></video><figcaption>The three-drawer rocking tower, loaded and running, at 3× speed.</figcaption></figure>
+</div>
+</div></section>
+
+<style>
+.rc{padding-bottom:0}.rc .big{margin-block:28px 8px}
+.rc .big img{max-width:1080px;margin:auto}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;background:var(--pale);padding:32px clamp(16px,4vw,44px);margin-top:44px}
+.spec div{font-size:15.5px;line-height:1.4}.spec b{display:block;font-size:26px;font-stretch:110%;line-height:1.2}
+.trio{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px;align-items:center;margin-top:36px}.trio img{max-height:360px;object-fit:contain}
+@media(max-width:760px){.spec{grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="white rc"><div class="w">
+<div class="split"><h2>RECONFIG, a robot made of robots</h2>
+<div><p>Identical three-joint modules drive on their own, then twist-lock together into a crawling chain or a wheel. I work on it as my undergraduate research project in the Dynamic Systems and Control Laboratory with Prof. Yongsoon Eun.</p>
+<p>The project covers the printed mechanics, a custom ESP32-S3 carrier board, module firmware, and a ROS 2 master that turns “turn left 5°” into servo motion for each module.</p></div></div>
+<figure class="big"><img src="media/module-cutaway.webp" width="1400" height="847" alt="Cutaway render of one module with dock, servos, battery and carrier board labelled"></figure>
+<div class="trio">
+<figure><img src="media/crawl.webp" width="1400" height="700" loading="lazy" alt="Three docked modules in a crawling pose"><figcaption>Three docked modules crawling (render).</figcaption></figure>
+<figure><img src="media/dock.webp" width="1213" height="1400" loading="lazy" alt="Exploded view of the active dock"><figcaption>The active dock: magnets align it, four claws lock it.</figcaption></figure>
+<figure><img src="media/board.webp" width="1150" height="1200" loading="lazy" alt="Top of the carrier circuit board"><figcaption>Carrier board: ESP32-S3, servo bus, dock sensors and IMU.</figcaption></figure>
+</div>
+<p class="mt"><strong>Where it stands (December 2026):</strong> one module is assembled and its docks are being fitted. The board runs the servo bus and latch servo. The ROS 2 stack passes against simulated modules, and the firmware has not yet driven a real one. The repository is private; I’m happy to walk through it.</p>
+</div>
+<div class="spec"><div><b>3 + 1</b>joints per module, plus the dock latch</div><div><b>4</b>orientations in which two docks can join</div><div><b>50 Hz</b>joint control loop in the module firmware</div><div><b>≈ 750 g</b>per module, 279 mm from dock to dock</div></div>
+</section>
+
+<section><div class="w">
+<div class="split"><div><h2>Finding a surgical needle that is mostly hidden</h2>
+<p class="mt">In the Surgical Robotics and Manipulation Lab with Prof. Minho Hwang, I worked on estimating the 3D pose of a suturing needle when tissue or a gripper covers part of it. The geometric stage fits a plane to the visible points, fits an ellipse within it, then recovers the needle’s center and orientation.</p>
+<p>I also trained a ResNet-50 network that separates tool parts and predicts keypoint directions, built dVRK scenes in Isaac Sim for synthetic data, and wrote a ROS 2 bridge that moves both arms to the needle.</p>
+<div class="links"><a href="https://github.com/imad151/SurgicalToolsPose">Ellipse pose estimator</a><a href="https://github.com/imad151/ToolPoseTracking">Tool segmentation and keypoints</a><a href="https://github.com/imad151/NeedleHandover_ws">dVRK handover workspace</a></div></div>
+<figure><video src="media/needle.mp4" poster="media/needle.jpg" controls muted loop playsinline preload="none"></video><figcaption>Estimated needle arc (red) against ground truth (green) on synthetic points.</figcaption>
+<img class="mt" src="media/tool-seg.webp" width="1400" height="560" loading="lazy" alt="Endoscope frame beside its predicted segmentation mask"><figcaption>Endoscope frame and predicted tool parts after 500 epochs. Some tissue is still mislabeled.</figcaption></figure></div>
+</div></section>
+
+<style>
+.bot{background:#f3d9d3}.bot .split{align-items:center}.bot img{mix-blend-mode:multiply;filter:brightness(1.035)}.bot figcaption,.bot p{color:#45383a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+<section class="bot"><div class="w split">
+<div class="two"><img src="media/bot-cat.webp" width="1200" height="900" loading="lazy" alt="Render of the Bless You Bot with cat ears"><img src="media/bot-exploded.webp" width="1200" height="900" loading="lazy" alt="Exploded render showing two boards, battery and speaker"></div>
+<div><h2>Bless You Bot</h2>
+<p class="mt">A battery-powered desk toy that hears a sneeze and answers “bless you” in 19 languages. Audio never leaves the device: an ensemble of two small neural networks runs on an ESP32-S3 after a low-power comparator wakes it.</p>
+<p>The design covers two circuit boards, a printed enclosure, ESP-IDF firmware, a phone setup page and the training pipeline. The C signal processing matches the Python reference to 1e-5.</p>
+<p>On held-out recordings from people it had not trained on, it caught 38% of sneezes with 0.84 false alarms per hour of busy audio. The next step is to build it and collect sneezes through its own microphone.</p></div>
+</div></section>
+
+<style>
+.mem{background:var(--blue);color:#fff}.mem p,.mem figcaption{color:#e3ecf8}.mem a{color:#fff}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:14px 20px;align-items:center;font-size:16px}
+.bars>b{font-weight:600}.bars i{display:block;height:30px;background:var(--brass);min-width:3px}.bars .t i{background:#fff}
+.bars span{display:flex;align-items:center;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<section class="mem"><div class="w split">
+<div><h2>Ten times the memory traffic, 7% more run time</h2>
+<p class="mt">I added three memory protection schemes to the Macsim architecture simulator: counter-mode encryption, per-line authentication codes, and a Bonsai Merkle Tree that stops replayed data. Each one makes the memory controller fetch extra hidden metadata.</p>
+<p>The simulated four-core processor hides most of that cost because few instructions reach main memory. The 10× traffic matches the read path I derived by hand: data, counter, code and seven tree nodes.</p>
+<div class="links"><a href="https://github.com/imad151/meep-modeling">Code and report</a></div></div>
+<figure><div class="bars" id="mee" role="img" aria-label="Memory traffic and added run time: encryption 2 times and 1.51 percent, with authentication 3 times and 3.28 percent, with Merkle tree 10 times and 7.06 percent"></div><figcaption>SPEC 2017 mcf trace, one million instructions, 16 GiB memory, compared with no protection.</figcaption></figure>
+</div></section>
+
+<style>
+pre{margin:0;padding:20px;background:var(--floor);font:14.5px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.ok{border-top:6px solid var(--green)}.no{border-top:6px solid #b3402e}
+.codes{display:grid;gap:20px}.codes figcaption{padding:0 0 8px;color:var(--ink);font-weight:600}
+</style>
+<section class="white"><div class="w split">
+<div><h2>A language where every recursion must end</h2>
+<p class="mt">Bounded is a small functional language for teaching programming-language courses, written in OCaml. It infers types with Hindley-Milner, supports algebraic data types and pattern matching, and rejects any recursive function whose argument does not get structurally smaller.</p>
+<p>It comes with a standard library, a language specification, 42 test programs, homework sets and a VS Code extension that shows errors as you save.</p>
+<div class="links"><a href="https://github.com/imad151/bounded-lang">Compiler and spec</a><a href="https://github.com/imad151/bounded-docs">Language reference</a></div></div>
+<div class="codes"><figure class="a"><figcaption>Accepted: rest is part of xs</figcaption><pre class="ok">fn myLength (xs : [Int]) : Int =
+  match xs with
+  | []        => 0
+  | _ :: rest => 1 + myLength rest</pre></figure>
+<figure><figcaption>Rejected: n - 1 is not a part of n</figcaption><pre class="no">fn countdown (n : Int) : Int =
+  match n with
+  | 0 => 0
+  | _ => countdown (n - 1)</pre></figure></div>
+</div></section>
+</main>
+
+<style>
+.job{display:grid;grid-template-columns:230px minmax(0,1fr);gap:6px 48px;padding-block:28px;border-top:1px solid var(--line)}
+.job time{color:var(--soft);font-weight:600}.job p{margin:.35em 0 0}.job .r{color:var(--soft)}
+@media(max-width:760px){.job{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="experience"><div class="w"><h2 style="margin-bottom:32px">Experience</h2>
+<div class="job"><time>October 2026 to now</time><div><h3>Undergraduate student researcher, Prof. Jinyoung Kim’s group</h3><p class="r">DGIST, automated cell electroporation</p><p>Building the simulated robot cell shown above, including camera calibration, perception, motion and device models.</p></div></div>
+<div class="job"><time>January 2026 to now</time><div><h3>Undergraduate research project, Dynamic Systems and Control Laboratory</h3><p class="r">DGIST, with Prof. Yongsoon Eun</p><p>Mechanical design, electronics, firmware and ROS 2 control for self-assembling modular robots. An earlier version used differential-drive modules with an ESP8266 board, infrared docking sensors and an IMU.</p></div></div>
+<div class="job"><time>January to February 2026</time><div><h3>Intern, Advanced Intelligent Mechatronics and Control Laboratory</h3><p class="r">DGIST, with Prof. Seong Min Lee</p><p>Compared physics engines for helicopter control research and worked on actor-critic model predictive control for aggressive maneuvers. Wrote a 15-state nonlinear helicopter model in Python as the plant. <a href="https://github.com/imad151/helicopter_sim">Simulator code</a></p></div></div>
+<div class="job"><time>December 2024 to August 2025</time><div><h3>Undergraduate research intern, Surgical Robotics and Manipulation Lab</h3><p class="r">DGIST, with Prof. Minho Hwang</p><p>Needle pose estimation under occlusion, Isaac Sim environments for the da Vinci Research Kit, and a shared-memory Python interface that streams an rc_visard stereo camera at 25 frames per second. <a href="https://github.com/imad151/rc-visard-python">Camera interface</a></p></div></div>
+<div class="job"><time>March to December 2024</time><div><h3>Research intern, DGIST-ETH Microrobotics Research Center</h3><p class="r">DGIST, with Prof. Hongsoo Choi</p><p>Wrote the Qt5 control interface and teaching games for EduMag, a magnetic system for steering microrobots, and helped validate magnetic actuation experiments.</p></div></div>
+</div></section>
+
+<style>
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 56px;margin-top:36px}
+.groups h3{padding-bottom:10px;border-bottom:4px solid var(--brass)}
+.groups dl{margin:0}.groups dt{font-weight:700;margin-top:18px}.groups dd{margin:2px 0 0;color:var(--soft)}
+@media(max-width:760px){.groups{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="white" id="more"><div class="w"><h2>More work</h2><div class="groups" id="g"></div></div></section>
+
+<style>
+.edu{background:var(--pale)}.edu ul{padding-left:1.1em;margin:.4em 0 0}.edu li{margin-bottom:.5em}
+.edu .split{margin-top:28px}
+footer{background:var(--ink);color:#fff;padding-block:clamp(56px,8vw,96px)}footer a{color:#a9cbf5}footer p{color:#cbd3db}
+</style>
+<section class="edu"><div class="w"><h2>Education and skills</h2><div class="split">
+<div><h3>DGIST, B.S. in Transdisciplinary Engineering</h3><p>Computer science concentration. August 2023, expected 2027.</p>
+<p><strong>Relevant courses:</strong> intelligent robotic systems, artificial intelligence, machine learning, deep learning, computer vision, digital image processing, operating systems, system programming, computer architecture, computer security, programming languages, algorithms, databases.</p>
+<h3>Awards</h3><ul><li>DGIST game jam winner, September 2024, team of four, made in Unity. <a href="https://cls-devs.itch.io/">Play the games</a></li><li>Lotte Scholarship, merit-based, August 2023</li></ul></div>
+<div><h3>Tools I work with</h3><ul>
+<li><strong>Robotics:</strong> ROS 2, Isaac Sim, MoveIt, RMPflow, Gazebo, robot kinematics, AprilTag localization, camera calibration</li>
+<li><strong>Languages:</strong> Python, C++, C, C#, OCaml, Verilog, Bash</li>
+<li><strong>Vision and learning:</strong> PyTorch, OpenCV, YOLO, scikit-learn</li>
+<li><strong>Hardware:</strong> KiCad, Altium Designer, Autodesk Inventor, ESP32, Raspberry Pi, DYNAMIXEL and bus servos</li>
+<li><strong>Systems:</strong> Linux, Git, GDB, xv6, architecture simulation</li></ul></div>
+</div></div></section>
+
+<footer id="contact"><div class="w"><h2>Looking for a robotics role in 2027</h2><p class="mt">I graduate in 2027 and I’m open to full-time jobs and internships. I’m most useful where simulation, perception and real hardware meet: lab automation, manipulation and robot software.</p>
+<div class="links"><a href="mailto:imad@dgist.ac.kr">imad@dgist.ac.kr</a><a href="resume.pdf">Download resume</a><a href="https://www.linkedin.com/in/imad-/">LinkedIn</a><a href="https://github.com/imad151">GitHub</a></div></div></footer>
+
+<script>{
+const gh=r=>'https://github.com/imad151/'+r;
+const G=[
+['Robotics and hardware',[
+ ['LiDAR and camera fusion on a UR10','Scans an object in Isaac Sim, builds a colored point cloud and mesh, and locates screws in 3D from YOLO detections.','LidarCamFusion'],
+ ['XC430 Studio','Windows app to monitor and drive several DYNAMIXEL motors, with gamepad, leader-follower and pose playback modes, and a simulator.','xc430-studio'],
+ ['Electromagnetic chess board','Coil driver on a Raspberry Pi, an online chess link in progress, and a field and force model of the printed spiral coils.','EMChessBoard'],
+ ['Coil field simulation','3D magnetic field and force estimates for the stacked coils behind the chess board.','biot-savart-force']]],
+['Systems and architecture',[
+ ['16-bit two-stage processor','Verilog CPU with a carry-lookahead ALU, barrel shifter and 16 branch conditions. Custom 16-bit instruction set.','riscv-cpu'],
+ ['xv6 kernel work','Copy-on-write fork, superpages, per-CPU memory allocator and a hashed buffer cache.'],
+ ['B+ tree in C++','Insertion with node splitting and range search over linked leaves. Deletion still has a rebalancing bug.','bptree'],
+ ['CS:APP labs','Malloc, shell, cache, bomb and attack labs in C and assembly.']]],
+['Machine learning and vision',[
+ ['Generalist game agent','Entry in progress for a Kaggle contest in which one agent plays unseen browser games in real time. Includes 14 families of procedural test games.','gaming_agent'],
+ ['Neural network playground','Desktop app to build, train and inspect small networks, with ONNX loading.','NeuralNetworkPlayground'],
+ ['Moiré removal','Notch filtering in frequency space combined with spatial filtering. Background signal-to-noise improved by 26.78 dB.'],
+ ['Clustering and classification studies','MNIST and SMS spam comparisons. The best SVM reached 98% on a quarter of MNIST.','ClassificationComparison']]],
+['Software and games',[
+ ['Chess engine','Minimax with alpha-beta pruning. Has beaten online bots rated up to about 1700.','ChessEngine'],
+ ['3D engine in Pygame','Projection, rotation and shading in a 2D library, with my own convex hull and volume code.','3DPygame'],
+ ['Wildlife observation database','PHP and MySQL app with public, observer and admin roles.','WildlifeDatabase'],
+ ['HydroScout website','Website for AquaMinds, a student team building an underwater microplastic detector for the Conrad Challenge.','hydroscout-website']]]];
+document.getElementById('g').innerHTML=G.map(([h,l])=>`<div><h3>${h}</h3><dl>${l.map(([t,d,r])=>`<dt>${r?`<a href="${gh(r)}">${t}</a>`:t}</dt><dd>${d}</dd>`).join('')}</dl></div>`).join('');
+const M=[['Encryption',2,1.51],['+ Authentication',3,3.28],['+ Merkle tree',10,7.06]];
+document.getElementById('mee').innerHTML='<b></b><b>Memory traffic</b><b>Added run time</b>'+M.map(([n,t,p])=>`<b>${n}</b><span><i style="width:${t*7}%"></i>${t}×</span><span class="t"><i style="width:${p*7}%"></i>${p}%</span>`).join('');
+const v=document.getElementById('hero'),b=document.getElementById('pp');
+const label=()=>b.textContent=v.paused?'Play':'Pause';
+v.addEventListener('play',label);v.addEventListener('pause',label);
+b.addEventListener('click',()=>v.paused?v.play().catch(()=>{}):v.pause());
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.removeAttribute('autoplay');v.pause()}label();
+}</script>
+</body></html>

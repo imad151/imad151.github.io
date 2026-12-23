@@ -15,8 +15,8 @@
 <body>
 <p><a href="index.html">Imad Omar</a></p>
 <h1>Bless You Bot</h1>
-<p class="sub">Personal project, designed but not built yet. The repository is private.</p>
-<p>A desk toy that hears you sneeze and says “bless you” in one of 19 languages. Audio never leaves it. I did the circuit boards, the enclosure, the firmware and the detection model. The firmware compiles and the model is tested on recordings, but it hasn’t been built, so every power and timing figure below is an estimate.</p>
+<p class="sub">Personal project, 2026. The electronics are built and working, the printed case is still to come. The repository is private.</p>
+<p>A desk toy that hears you sneeze and says “bless you” in one of 19 languages. Audio never leaves it. I did the circuit boards, the enclosure, the firmware and the detection model. The circuit board has been fabricated and passes all of its bring-up tests, and the firmware runs on it. Two things are left: printing the case, and training the model further, because it gets less accurate the further you are from the bot. The battery figures below are still estimates.</p>
 <div class="two"><figure><img src="media/bot-front.webp" alt="Render of the bot, a round puck with eyes and a pink nose" loading="lazy"><figcaption>The microphone sits behind the smile. The nose is a button.</figcaption></figure><figure><img src="media/bot-cutaway.webp" alt="Cutaway render showing two boards, a battery and a speaker" loading="lazy"><figcaption>Two boards, one 18650 cell and a 40 mm speaker.</figcaption></figure></div>
 <h2>Listening for months on one battery</h2>
 <p>Keeping a processor awake to listen would drain the battery in days. Here a comparator that draws 5 µA watches the microphone, and the ESP32-S3 sleeps until something is loud. Then it records two seconds, decides, and goes back to sleep.</p>

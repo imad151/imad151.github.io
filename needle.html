@@ -32,7 +32,7 @@
 <figure><img src="media/tool-seg.webp" alt="Endoscope frame next to its predicted segmentation" loading="lazy"><figcaption>Endoscope frame and predicted tool parts after 500 epochs. Some tissue is still labeled as tool. I trained the segmentation head. The keypoint head is written, and its voting step works on ground-truth fields, but it was not trained.</figcaption></figure>
 <h2>Around it</h2>
 <ul><li>Isaac Sim scenes of the da Vinci Research Kit that render stereo images with known needle poses.</li>
-<li>A ROS 2 node that turns the needle pose into joint commands for both arms, with analytic inverse kinematics. Both arms reach the needle. The handover itself is not done.</li>
+<li>A ROS 2 node that turns the needle pose into joint commands for both arms, with analytic inverse kinematics. Both arms reach the needle. I didn’t do the handover itself. That part moved to a teammate.</li>
 <li>A camera bridge. The lab’s rc_visard stereo camera only had a C++ driver, so I wrote its frames to shared memory and read them from Python at 25 frames per second. <a href="https://github.com/imad151/rc-visard-python">Code</a></li></ul>
 
 </body>

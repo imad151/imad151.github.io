@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab automation cell in Isaac Sim, Imad Omar</title>
+<meta name="description" content="A simulated robot cell that loads a well plate into an oven and a rocking tower, planned from camera measurements.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">Imad Omar</a></p>
+<h1>Lab automation cell in Isaac Sim</h1>
+<p class="sub">October 2026 to now, in Prof. Jinyoung Kim’s group at DGIST. <a href="https://github.com/imad151/Auto_lab">Code</a></p>
+<p>The group is working on automating cell electroporation. I’m building the robot cell in simulation first, to compare arms, work out where the equipment has to stand, and see how accurately everything needs to be measured. Nothing here has run on a real arm yet.</p>
+<figure><video src="media/cell.mp4" poster="media/cell.jpg" controls muted loop playsinline preload="none"></video><figcaption>A UR7e runs the whole protocol, sped up. It opens the oven, loads a 16-well plate, waits, takes it out, puts it in a drawer of the rocking tower, presses the start button, and brings the plate back. In this run the robot only knows where things are from its cameras.</figcaption></figure>
+<h2>Moving the plate</h2>
+<p>The plate has to stay level the whole time, so the gripper’s orientation is fixed and only its position is planned. Each move follows the minimum-jerk profile</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>10</mn><msup><mi>&#x003C4;</mi><mn>3</mn></msup><mo>&#x02212;</mo><mn>15</mn><msup><mi>&#x003C4;</mi><mn>4</mn></msup><mo>&#x0002B;</mo><mn>6</mn><msup><mi>&#x003C4;</mi><mn>5</mn></msup></mrow></math></div>
+<p>which starts and ends with zero velocity and zero acceleration. A carry is three of these (up, across, down) that overlap in time. The sum still has continuous acceleration, so the arm doesn’t stop at the corners.</p>
+<p>The gripper needed more care. The stock Robotiq drive in Isaac Sim squeezes much harder than it needs to, which pushed the fingers about 2 mm sideways at lift-off. I capped the grip at about 8 N. The fingertips also move along the approach direction as they close, so the arm has to follow by the same amount or the plate gets pressed into the table.</p>
+<div class="tw"><table><caption>Table 1. Pick and place with the same code on each arm.</caption><tr><th>Arm</th><th>Inverse kinematics</th><th class="n">Placement error</th><th class="n">Largest tilt</th><th class="n">Tracking error</th></tr><tr><td>UR7e</td><td>analytic</td><td class="n">0.01 mm</td><td class="n">0.034°</td><td class="n">0.69 mm</td></tr><tr><td>ABB GoFa 5</td><td>damped least squares</td><td class="n">0.01 mm</td><td class="n">0.00°</td><td class="n">1.14 mm</td></tr><tr><td>Stäubli TX2-60</td><td>damped least squares</td><td class="n">0.01 mm</td><td class="n">0.02°</td><td class="n">1.13 mm</td></tr><tr><td>Brooks c8A</td><td>closed form, mine</td><td class="n">0.01 mm</td><td class="n">0.00°</td><td class="n">1.88 mm</td></tr></table></div>
+<h2>How fast can you carry liquid?</h2>
+<p>I filled the wells to 55% with about 28,000 PhysX fluid particles and carried the plate along the same path at two speeds.</p>
+<figure><img src="media/spill.svg" width="640" height="290" alt="Water spilled over time: the 1.2 second carry loses 41 percent, the 5 second carry loses almost nothing" loading="lazy"><figcaption>Figure 1. Water lost during the carry, from the run logs. The 5 s carry peaks at 0.33 m/s² and loses 0.05%. The 1.2 s carry peaks at 5.7 m/s² and loses 41%.</figcaption></figure>
+<div class="two"><figure><video src="media/liquid-smooth.mp4" poster="media/liquid-smooth.jpg" controls muted loop playsinline preload="none"></video><figcaption>5 second carry.</figcaption></figure><figure><video src="media/liquid-fast.mp4" poster="media/liquid-fast.jpg" controls muted loop playsinline preload="none"></video><figcaption>1.2 second carry.</figcaption></figure></div>
+<p>The water wasn’t stable at first. I tracked the causes down with small test scenes, for example the plate alone on a scripted path. The two biggest:</p>
+<ul><li>The GPU solver runs everything at the highest iteration count in the scene. The UR arm ships with 64, and at 64 a 4 mm column of water is unstable. It overflowed as soon as the arm moved, even with the arm far away. Capping every body at 32 fixed it.</li>
+<li>Held by friction alone, the 18 g plate gets pushed around in the fingers by its own 3.4 g of water, and 40% spilled at only 0.3 m/s². I now fix the plate to the gripper while it is held, so these runs say nothing about slipping in the grip.</li></ul>
+<h2>Finding everything with cameras</h2>
+<p>At first the positions of the oven, the tower and the plate stand came from numbers in a config file. On a real bench those numbers are wrong as soon as someone bumps a table, so I replaced them with measurements.</p>
+<div class="two"><figure><img src="media/calib-held.webp" alt="Simulated arm holding a ChArUco board up to a fixed camera" loading="lazy"><figcaption>Calibrating a fixed camera. The arm shows it a ChArUco board from 30 poses.</figcaption></figure><figure><img src="media/wrist-tag.webp" alt="Wrist camera view of an AprilTag on the tower base" loading="lazy"><figcaption>What the wrist camera sees when it measures the tower from its AprilTag.</figcaption></figure></div>
+<ol><li>The wrist camera looks at a board on the table from 30 poses, which gives its intrinsics and its pose on the gripper (hand-eye calibration).</li>
+<li>The arm holds a second board in front of each fixed camera to locate those.</li>
+<li>The wrist camera visits each AprilTag, and I fit each device’s position and yaw to all of its tags together.</li>
+<li>One depth image from above finds the plate, which has no marker.</li></ol>
+<p>The distance you get from a tag’s size in the image is biased. The black border blurs into the white margin, so the tag looks smaller and further away than it is. At 30 cm that is 3 to 5 mm, and at 1.5 m it is 30 to 80 mm. Taking the range from the depth image instead brought it under 1 mm.</p>
+<div class="tw"><table><caption>Table 2. Measurement error after moving the oven, tower and stand by 14 to 22 mm, against the simulator’s ground truth.</caption><tr><th>Measured</th><th class="n">Position (xy)</th><th class="n">Height</th><th class="n">Yaw</th></tr><tr><td>Oven</td><td class="n">0.2 mm</td><td class="n">0.1 mm</td><td class="n">0.02°</td></tr><tr><td>Rocking tower</td><td class="n">0.1 mm</td><td class="n">0.2 mm</td><td class="n">0.00°</td></tr><tr><td>Plate stand</td><td class="n">0.3 mm</td><td class="n">0.2 mm</td><td class="n">0.31°</td></tr><tr><td>Plate, from depth only</td><td class="n">0.7 mm</td><td class="n">0.7 mm</td><td class="n">0.0°</td></tr></table></div>
+<p>An early version of this measured every height 2 mm low. The calibrated focal length was about 0.5% off, the hand-eye calibration absorbed the error, and every later measurement inherited it. The fingers then closed 2 mm low on an 8 mm drawer handle and slid off it halfway through the pull. Taking the board’s range from depth, and using 30 views instead of 16, fixed it.</p>
+<p>Planned only from these measurements, the UR7e finished the full round trip and set the plate down 1.56 mm from where it should be. With perfect knowledge of the scene the same run ends 0.02 mm off, so the difference comes from the cameras and from the 1 mm of play in the drawer’s nest.</p>
+<h2>Where to put the oven</h2>
+<p>Opening the door means following a 100° arc without passing near a wrist singularity. I sampled oven positions and, for each one, took the worst value of the Jacobian’s smallest singular value along the door arc and at the loading poses.</p>
+<figure><img src="media/reach.webp" alt="Maps of the smallest singular value for oven positions on three arms" loading="lazy"><figcaption>Figure 2. Higher is better and grey is unreachable. The red star is the position I chose. The GoFa only has a narrow usable wedge. The c8A cannot do a side grasp at all, so it takes the handle from above.</figcaption></figure>
+<p>Gripping the handle from the side helps too. With a UR wrist it keeps |sin q<sub>5</sub>| at 1 along the whole arc, so the singularity can’t happen.</p>
+<h2>An arm with no public model</h2>
+<p>The Brooks PreciseFlex c8A has no public CAD or URDF, so I built a model from the joint ranges and reach in its datasheet. The link lengths follow from the two published reach figures (896 mm and 985 mm), and the model matches both. The cross-sections are estimates from photos. Three of its joints are parallel, so the inverse kinematics has a closed form.</p>
+<div class="two"><figure><video src="media/oven-c8a.mp4" poster="media/oven-c8a.jpg" controls muted loop playsinline preload="none"></video><figcaption>The oven task on the c8A, 8× speed.</figcaption></figure><figure><video src="media/rocker.mp4" poster="media/rocker.jpg" controls muted loop playsinline preload="none"></video><figcaption>The rocking tower, 3× speed. I designed it in Inventor.</figcaption></figure></div>
+<p>The tower rocks through +10.7° and −12.4° on a crank-rocker linkage driven by one motor. Mass and inertia come from the Inventor model, and the simulated tilt stays within 0.0012° of the closed-form linkage solution.</p>
+<h2>What it can’t do yet</h2>
+<ul><li>Moves between devices are joint-space swings through points I tuned by hand. There is no collision checking. When I moved the oven by 35 mm the cameras measured it fine, but the arm hit the oven’s corner. A proper motion planner is next.</li>
+<li>The camera images are clean, apart from a noise model on the depth. I expect the errors on real images to be 2 to 3 times larger.</li></ul>
+
+</body>
+</html>

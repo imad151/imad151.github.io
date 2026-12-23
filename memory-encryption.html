@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory encryption in Macsim, Imad Omar</title>
+<meta name="description" content="Modeling counter-mode encryption, MACs and a Bonsai Merkle Tree in the Macsim architecture simulator.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">Imad Omar</a></p>
+<h1>Cost of memory encryption, modeled in Macsim</h1>
+<p class="sub">June 2026, computer architecture course project. <a href="https://github.com/imad151/meep-modeling">Code</a>, <a href="https://github.com/imad151/meep-modeling/blob/main/report.pdf">9-page report (PDF)</a></p>
+<p>If you trust the processor but not the memory, then everything that leaves the chip has to be encrypted, checked for tampering, and checked for being an old copy. Each of those needs extra data (metadata) that also lives in memory. I modeled how much this costs in the Macsim simulator.</p>
+<p>The course gave us the simulator with the memory encryption engine left as stubs. I wrote the counter, MAC and tree modules, the engine that tracks their requests, and the changes to the DRAM controller, all in C++. It models timing and traffic. No actual AES is computed.</p>
+<div class="tw"><table><caption>Table 1. SPEC 2017 mcf trace, 1 million instructions, 4 out-of-order x86 cores, 4 MB last-level cache, 16 GiB memory.</caption><tr><th>Scheme</th><th class="n">DRAM requests</th><th class="n">Traffic</th><th class="n">Average memory latency</th><th class="n">Run time</th></tr><tr><td>No protection</td><td class="n">49,811</td><td class="n">1×</td><td class="n">116 cycles</td><td class="n"></td></tr><tr><td>Encryption</td><td class="n">99,622</td><td class="n">2×</td><td class="n">127 (+9.2%)</td><td class="n">+1.51%</td></tr><tr><td>Encryption and MAC</td><td class="n">149,433</td><td class="n">3×</td><td class="n">139 (+19.6%)</td><td class="n">+3.28%</td></tr><tr><td>Encryption, MAC and Merkle tree</td><td class="n">498,115</td><td class="n">10×</td><td class="n">166 (+42.9%)</td><td class="n">+7.06%</td></tr></table></div>
+<h2>Where the 10× comes from</h2>
+<p>For 16 GiB of memory with 64-byte lines, one 64-byte counter block covers 64 lines, which makes 4,194,304 counter blocks. These are the leaves of an 8-ary tree with 8 levels. The root stays on the chip, so a read has to fetch 7 nodes on the way up:</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mn>1</mn><mrow><mspace width="0.167em" /><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mrow></msub><mo>&#x0002B;</mo><msub><mn>1</mn><mrow><mspace width="0.167em" /><mi>c</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>r</mi></mrow></msub><mo>&#x0002B;</mo><msub><mn>1</mn><mrow><mspace width="0.167em" /><mi>M</mi><mi>A</mi><mi>C</mi></mrow></msub><mo>&#x0002B;</mo><msub><mn>7</mn><mrow><mspace width="0.167em" /><mi>t</mi><mi>r</mi><mi>e</mi><mi>e</mi></mrow></msub><mo>&#x0003D;</mo><mn>10</mn></mrow></math></div>
+<p>A write costs more, because each node has to be read before it can be hashed again and written back: 1 + 1 + 1 + 7 × 2 = 17. The course’s reference workload showed 12.45×, which works out to about 35% writes. The mcf trace is almost all reads at the DRAM, so it lands on 10.</p>
+<h2>Finding a node without pointers</h2>
+<p>The tree is stored as a flat array, counting from 1 at the root. Parents come from arithmetic, so nothing has to be looked up:</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>i</mi><mo>&#x02212;</mo><mn>2</mn></mrow><mrow><mn>8</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mspace width="2em" /><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0002B;</mo><mn>64</mn><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mn>2</mn><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>The counters take 256 MiB, the MACs 2 GiB, and the tree’s inner nodes only 146 MiB. Building the tree over the counters and not over the data is what keeps it that small.</p>
+<h2>Holding back the reply</h2>
+<p>A read can’t go back to the core until its metadata has arrived and been checked. The engine keeps a set of outstanding metadata reads for each host read and releases the data when the set is empty, plus 20 or 40 cycles of crypto latency. Writes don’t stall the core, so they aren’t tracked.</p>
+<p>The metadata requests go into the DRAM controller’s queue as extra entries, so they compete for banks like normal traffic. They are allocated separately, and must be deleted when they finish. The original code returned every finished entry to a free list, which would have been wrong for these.</p>
+<h2>Limits</h2>
+<ul><li>There is no metadata cache. Real designs cache counters and tree nodes on the chip, so most walks stop early. The 10× is the worst case.</li>
+<li>This is one trace and one million instructions. A workload with more cache misses would slow down by much more than 7%.</li></ul>
+
+</body>
+</html>

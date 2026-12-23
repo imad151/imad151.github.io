@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bless You Bot, Imad Omar</title>
+<meta name="description" content="A battery-powered desk toy that detects sneezes with a neural network on an ESP32-S3.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">Imad Omar</a></p>
+<h1>Bless You Bot</h1>
+<p class="sub">Personal project, designed but not built yet. The repository is private.</p>
+<p>A desk toy that hears you sneeze and says “bless you” in one of 19 languages. Audio never leaves it. I did the circuit boards, the enclosure, the firmware and the detection model. The firmware compiles and the model is tested on recordings, but it hasn’t been built, so every power and timing figure below is an estimate.</p>
+<div class="two"><figure><img src="media/bot-front.webp" alt="Render of the bot, a round puck with eyes and a pink nose" loading="lazy"><figcaption>The microphone sits behind the smile. The nose is a button.</figcaption></figure><figure><img src="media/bot-cutaway.webp" alt="Cutaway render showing two boards, a battery and a speaker" loading="lazy"><figcaption>Two boards, one 18650 cell and a 40 mm speaker.</figcaption></figure></div>
+<h2>Listening for months on one battery</h2>
+<p>Keeping a processor awake to listen would drain the battery in days. Here a comparator that draws 5 µA watches the microphone, and the ESP32-S3 sleeps until something is loud. Then it records two seconds, decides, and goes back to sleep.</p>
+<div class="tw"><table><caption>Table 1. Estimated average current from datasheets, 3000 mAh cell.</caption><tr><th>Part</th><th class="n">Current</th></tr><tr><td>ESP32-S3 in light sleep</td><td class="n">240 µA</td></tr><tr><td>Microphone</td><td class="n">250 to 300 µA</td></tr><tr><td>Preamp</td><td class="n">130 µA</td></tr><tr><td>Everything else that is always on</td><td class="n">30 µA</td></tr><tr><td>200 loud events a day, 4.5 s awake each</td><td class="n">310 µA</td></tr><tr><td>5 blessings a day</td><td class="n">40 µA</td></tr><tr><td><b>Total, about 3 to 4 months</b></td><td class="n"><b>about 1.05 mA</b></td></tr></table></div>
+<h2>Detecting a sneeze</h2>
+<p>A sneeze goes “ah, ah, choo”, and the trigger often fires on the first “ah”, up to 1.9 s too early. So the bot looks through the recording for the two loudest bursts and scores a 784 ms window starting just before each one, as well as the window at the trigger. Each window becomes a 48 × 32 log-mel spectrogram, scaled to its own maximum so that loudness doesn’t matter, and goes through two small convolutional networks of 47,000 parameters each.</p>
+<p>The training code runs the same trigger and window logic as the device. A test compares the C code with the Python version, and they agree to 0.00001.</p>
+<h2>It misses most sneezes from strangers</h2>
+<div class="tw"><table><caption>Table 2. People and microphones it was not trained on, at the default threshold.</caption><tr><th>Set</th><th class="n">Sneezes caught</th><th class="n">False alarms per hour of busy audio</th></tr><tr><td>Validation, 22 sneezes</td><td class="n">59%</td><td class="n">0.76</td></tr><tr><td>Test, 30 sneezes</td><td class="n">23%</td><td class="n">0.89</td></tr><tr><td>Both</td><td class="n">38%</td><td class="n">0.84</td></tr></table></div>
+<p>The threshold is set for less than one false alarm per hour, and that costs sneezes. The public datasets only have about 230 sneezes. It can store examples from its owner, and I expect 20 of those to help more than anything I could change in the network.</p>
+<p>I also tried training on all the data, test set included. It gave more false alarms at the same threshold and left nothing to test on, so I kept the first version.</p>
+
+</body>
+</html>

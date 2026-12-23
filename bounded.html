@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounded, a small functional language, Imad Omar</title>
+<meta name="description" content="A typed functional language in OCaml with type inference and a termination checker. Try it in the browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">Imad Omar</a></p>
+<h1>Bounded, a small functional language</h1>
+<p class="sub">Written in OCaml, for teaching programming languages courses. <a href="https://github.com/imad151/bounded-lang">Code</a>, <a href="https://github.com/imad151/bounded-lang/blob/main/SPEC.md">language specification</a>, <a href="https://github.com/imad151/bounded-docs">reference</a></p>
+<p>Bounded has type inference, algebraic data types and pattern matching. It also refuses to run a recursive function unless it can see that the recursion ends. The real interpreter runs below, compiled from OCaml to JavaScript.</p>
+<div class="bar"><label for="ex">Example</label><select id="ex"><option>List length</option><option>Binary search tree</option><option>Rejected: counts down by n - 1</option><option>Rejected: type error</option><option>Accepted, but loops forever</option></select><button id="run" type="button">Run</button></div>
+<textarea id="src" aria-label="Bounded program" spellcheck="false" autocapitalize="off" autocomplete="off">fn myLength (xs : [Int]) : Int =
+  match xs with
+  | []        =&gt; 0
+  | _ :: rest =&gt; 1 + myLength rest
+
+println (myLength [4, 8, 15, 16, 23, 42])
+</textarea>
+<p style="margin:10px 0 4px"><label>Output</label></p>
+<pre class="out" id="out" aria-live="polite">Press Run.</pre>
+<h2>How a program goes through it</h2>
+<p>There are about 2,500 lines of OCaml, with no parser generator and no libraries.</p>
+<ol><li><b>Lexer and parser</b>, both written by hand. Every syntax node keeps its line and column for error messages.</li>
+<li><b>Renamer</b>, which catches unbound names before type checking.</li>
+<li><b>Type inference</b> (Hindley-Milner with binding levels). One bug I fixed here: generalizing top-level functions at the wrong level meant that a function like <code>elem</code> could be used at only one type per file.</li>
+<li><b>Termination checker</b>, described below.</li>
+<li><b>Evaluator</b>, a tree-walking interpreter with closures.</li></ol>
+<p>A standard library written in Bounded itself is loaded first. There are 42 test programs, and the browser version passes all of them.</p>
+<h2>The termination checker</h2>
+<p>The rule is structural recursion. The checker keeps a set of variables known to be smaller than the function’s input. Matching <code>xs</code> against <code>x :: rest</code> adds <code>x</code> and <code>rest</code> to that set. A recursive call is allowed only if one of its arguments is in the set. Since a finite list has only so many tails, the recursion has to stop.</p>
+<p>This rejects some harmless programs. <code>countdown (n - 1)</code> does stop, but <code>n - 1</code> is a calculation and not a piece of <code>n</code>. The standard library is exempt, because functions like <code>range</code> need to count.</p>
+<h2>Known hole</h2>
+<p>The check is too generous in two cases, so it does not prove termination yet:</p>
+<ul><li>It accepts a call if <i>any</i> argument shrinks, even if the argument being matched grows. The last example above gets through and never returns. (The page stops it after 3 seconds.)</li>
+<li>A pattern that is just a name, such as <code>| y =&gt; f y</code>, counts <code>y</code> as smaller although it is the whole input.</li></ul>
+<p>The fix is to require the same argument position to shrink in every recursive call, and to count only variables found under a constructor. I haven’t done that yet.</p>
+<script>
+const EX=["fn myLength (xs : [Int]) : Int =\n  match xs with\n  | []        => 0\n  | _ :: rest => 1 + myLength rest\n\nprintln (myLength [4, 8, 15, 16, 23, 42])\n", "data Tree a = Leaf | Node a (Tree a) (Tree a)\n\nfn insert (x : Int) (t : Tree Int) : Tree Int =\n  match t with\n  | Leaf       => Node x Leaf Leaf\n  | Node y l r =>\n    if x < y then Node y (insert x l) r\n    else if x > y then Node y l (insert x r)\n    else t\n\nfn toList (t : Tree a) : [a] =\n  match t with\n  | Leaf       => []\n  | Node x l r => append (toList l) (x :: toList r)\n\nfn fromList (xs : [Int]) : Tree Int =\n  match xs with\n  | []        => Leaf\n  | x :: rest => insert x (fromList rest)\n\nprintln (toList (fromList [5, 3, 7, 1, 4, 6, 8]))\n", "fn countdown (n : Int) : [Int] =\n  if n <= 0 then []\n  else n :: countdown (n - 1)\n\nprintln (countdown 5)\n", "fn double (x : Int) : Int = x * 2\n\nprintln (map double [\"one\", \"two\"])\n", "-- The checker only asks for ONE argument to get smaller.\n-- Here b shrinks, but a grows, and a is the one we match on.\nfn g (a : [Int]) (b : [Int]) : Int =\n  match a with\n  | []     => 0\n  | _ :: r => g (1 :: a) r\n\nprintln (g [1, 2] [])\n"];
+const $=i=>document.getElementById(i);let w,t;
+function done(txt,bad){clearTimeout(t);$('out').textContent=txt;$('out').className='out'+(bad?' bad':'');$('run').disabled=false}
+function run(){
+  if(w)w.terminate();$('run').disabled=true;$('out').className='out';$('out').textContent='Running...';
+  try{w=new Worker('js/run.js')}catch(e){return done('This browser could not start the interpreter.',true)}
+  w.onmessage=e=>{const r=e.data;done((r.out+(r.err?(r.out?'\n':'')+r.err:''))||'(no output)',!!r.err)};
+  w.onerror=()=>done('The interpreter could not be loaded.',true);
+  w.postMessage($('src').value);
+  t=setTimeout(()=>{w.terminate();w=null;done('Stopped after 3 seconds.',true)},3000);
+}
+$('run').onclick=run;$('ex').onchange=e=>{$('src').value=EX[e.target.selectedIndex];run()};
+</script>
+
+</body>
+</html>

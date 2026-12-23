@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-stage 16-bit CPU in Verilog, Imad Omar</title>
+<meta name="description" content="A two-stage in-order 16-bit processor written in Verilog for a computer architecture lab.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">Imad Omar</a></p>
+<h1>Two-stage 16-bit CPU in Verilog</h1>
+<p class="sub">May 2026, computer architecture lab. <a href="https://github.com/imad151/riscv-cpu">Code</a></p>
+<p>A small in-order processor with a fetch stage and an execute stage, eight 16-bit registers and separate instruction and data memories. The instruction set is the course’s own. The repository is called riscv-cpu, but it isn’t RISC-V. I tested each part, and then the whole processor, in ModelSim. It has not been put on an FPGA.</p>
+<h2>Arithmetic without + or −</h2>
+<p>The lab didn’t allow the + and − operators in the execution unit, so everything is built from carries. The adder is four 4-bit carry-lookahead groups with a lookahead unit across them. Subtraction adds the inverted operand with a carry in. Both overflow flags then come from the carry chain for free:</p>
+<pre>assign flag_overflow_o[0] = gcarry_w[3] ^ CARRYIN_i;    // C, unsigned
+assign flag_overflow_o[1] = carry_w[14] ^ gcarry_w[3];  // F, signed</pre>
+<p>The first line covers both cases. For an addition, a carry out means overflow. For a subtraction, a carry out means there was no borrow, so it has to be flipped, and CARRYIN is 1 exactly then.</p>
+<h2>Shifter</h2>
+<p>The shift amount is a signed 5-bit number, where positive means left and negative means right. Four stages shift by 8, 4, 2 and 1, on a left path and a right path in parallel, and the sign picks one at the end. The awkward case is −16. Its lower four bits are all zero, so no stage fires and the value would pass through unchanged. It needs its own check that outputs zero.</p>
+<h2>Branches</h2>
+<p>By the time a branch is decided, the next instruction has already been fetched. The instruction register replaces it with a no-op (0x0020, which is OR r0, r0), so every taken branch costs one cycle. There are 16 conditions, and jumps and branches share them.</p>
+<p>ADD and SUB update only the overflow flags. CMP updates only the comparison flags. That way an ADD between a CMP and its branch doesn’t spoil the result.</p>
+<div class="tw"><table><caption>Table 1. Sources on the register write-back bus, one tri-state buffer each.</caption><tr><th>Source</th><th>Used by</th></tr><tr><td>Shifter</td><td>shifts, LUI</td></tr><tr><td>ALU</td><td>add, subtract, and, or, xor</td></tr><tr><td>Operand multiplexer</td><td>MOV, MOVI</td></tr><tr><td>Program counter</td><td>JAL, to save the return address</td></tr><tr><td>Data memory</td><td>LOAD</td></tr></table></div>
+<p>The test program is 21 instructions. It fills memory from 0x0100 to 0x01FE with 0xFFFF and starts over.</p>
+
+</body>
+</html>

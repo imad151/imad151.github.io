@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surgical needle pose estimation, Imad Omar</title>
+<meta name="description" content="Estimating the 3D pose of a partly hidden suturing needle, and the tool tracking and camera work around it.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="index.html">Imad Omar</a></p>
+<h1>Surgical needle pose estimation</h1>
+<p class="sub">December 2024 to August 2025, intern in the Surgical Robotics and Manipulation Lab, DGIST, with Prof. Minho Hwang. Code: <a href="https://github.com/imad151/SurgicalToolsPose">ellipse estimator</a>, <a href="https://github.com/imad151/NeedlePoseEstimation">tracker</a>, <a href="https://github.com/imad151/ToolPoseTracking">tool network</a>, <a href="https://github.com/imad151/NeedleHandover_ws">dVRK workspace</a></p>
+<p>To pass a suturing needle between two robot arms you need its position and orientation, and most of the time tissue or a gripper covers part of it. A needle is a circular arc of known size, so even a short visible piece says a lot about the rest.</p>
+<figure><video src="media/needle.mp4" poster="media/needle.jpg" controls muted loop playsinline preload="none"></video><figcaption>Estimated arc (red) against the true arc (green), on synthetic points.</figcaption></figure>
+<h2>Geometry</h2>
+<ol><li>Fit a plane to the visible 3D points with principal component analysis. The direction with the least variance is the normal.</li>
+<li>Project the points onto the plane, and fit an ellipse with a known aspect ratio <i>k</i> = <i>a</i>/<i>b</i> by nonlinear least squares. The residual for a point (<i>u</i>, <i>v</i>), after moving it into the ellipse’s own frame, is</li></ol>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>e</mi><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>u</mi><mn>2</mn></msup></mrow><mrow><mo stretchy="false">&#x00028;</mo><mi>k</mi><mi>b</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></mfrac><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>v</mi><mn>2</mn></msup></mrow><mrow><msup><mi>b</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x02212;</mo><mn>1</mn></mrow></math></div>
+<p>with a Huber loss, so that a few bad points don’t drag the fit.</p>
+<ol start="3"><li>Lift the center back into 3D. The normal and the in-plane axes give the rotation.</li></ol>
+<p>A second version adds outlier rejection, weighted by how dense the points are, and a Kalman filter over position, orientation and velocity.</p>
+<h2>How well it works</h2>
+<p>Position is usable in places, but orientation is not solved. In the stored test of the tracking version (303 synthetic frames with 10% outliers) the position error is 11.9 mm RMS, mostly along the depth direction, and the mean orientation error is 110°. In the ellipse version the in-plane axes come straight from the principal components, and their sign is arbitrary, so the needle can come out turned around. I’d fix that by using the fitted arc’s end points to decide which way it runs.</p>
+<h2>Finding tools in endoscope video</h2>
+<p>I also wrote a network that labels tool parts and locates their keypoints. It uses a pretrained ResNet-50 with features from all four stages. One head segments the image. In the other, every pixel predicts a direction toward each of 7 keypoints, and the pixels vote. A keypoint can then be found even when it is covered, because the pixels around it still point at it.</p>
+<figure><img src="media/tool-seg.webp" alt="Endoscope frame next to its predicted segmentation" loading="lazy"><figcaption>Endoscope frame and predicted tool parts after 500 epochs. Some tissue is still labeled as tool. I trained the segmentation head. The keypoint head is written, and its voting step works on ground-truth fields, but it was not trained.</figcaption></figure>
+<h2>Around it</h2>
+<ul><li>Isaac Sim scenes of the da Vinci Research Kit that render stereo images with known needle poses.</li>
+<li>A ROS 2 node that turns the needle pose into joint commands for both arms, with analytic inverse kinematics. Both arms reach the needle. The handover itself is not done.</li>
+<li>A camera bridge. The lab’s rc_visard stereo camera only had a C++ driver, so I wrote its frames to shared memory and read them from Python at 25 frames per second. <a href="https://github.com/imad151/rc-visard-python">Code</a></li></ul>
+
+</body>
+</html>

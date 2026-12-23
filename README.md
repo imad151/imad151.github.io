@@ -1,5 +1,5 @@
 # imad151.github.io
 
-Source of my portfolio: https://imad151.github.io
+Source of my site: https://imad151.github.io
 
-Plain HTML and CSS in one file, `index.html`, with media in `media/` and the Archivo font (SIL Open Font License) in `fonts/`. Push to `main` to publish.
+Plain HTML with one stylesheet. `js/bounded.js` is the [Bounded](https://github.com/imad151/bounded-lang) interpreter compiled with js_of_ocaml. Push to `main` to publish.
